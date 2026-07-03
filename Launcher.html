@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horizon Launcher</title>
+
+<style>
+:root{
+
+    /* ===== LIGHT THEME ===== */
+
+    /* Core */
+    --bg:#F6F1E8;
+    --primary:#8B5E3C;
+    --secondary:#B08968;
+
+    --text:#2F241B;
+    --muted:#75685A;
+
+    /* Backgrounds */
+    --surface:rgba(255,248,240,.65);
+    --card:rgba(255,251,246,.78);
+    --surface-hover:rgba(255,248,240,.92);
+    --surface-active:rgba(245,232,214,.95);
+
+    /* Borders */
+    --border:rgba(139,94,60,.12);
+    --border-strong:rgba(139,94,60,.20);
+
+    /* Modal/Input */
+    --modal-bg:rgba(250,245,238,.95);
+    --input-bg:#F3ECE2;
+
+    /* Danger */
+    --danger:#B84B3D;
+    --danger-hover:#A33D30;
+    --danger-dark:#874234;
+    --danger-dark-border:#6F3429;
+
+    /* Background gradients */
+    --bg-grad-1:rgba(176,137,104,.18);
+    --bg-grad-2:rgba(139,94,60,.14);
+    --bg-grad-3:#ECE4D7;
+    --bg-grad-4:#F8F5EF;
+
+    /* Ambient glow */
+    --ambient-1:rgba(176,137,104,.10);
+    --ambient-2:rgba(139,94,60,.08);
+
+    /* Accent Effects */
+    --accent-soft:rgba(139,94,60,.18);
+    --accent-border:rgba(139,94,60,.35);
+    --accent-hover-border:rgba(139,94,60,.30);
+    --accent-glow:rgba(139,94,60,.35);
+
+/* Accent */
+--accent-gradient:
+    linear-gradient(135deg,var(--primary),var(--secondary));
+}
+
+/* ===== DARK THEME ===== */
+
+body.dark{
+
+    --bg:#191512;
+    --primary:#C89B73;
+    --secondary:#9C7358;
+
+    --text:#F3ECE4;
+    --muted:#B8AA9D;
+
+    --surface:rgba(50,40,34,.65);
+    --card:rgba(58,47,40,.82);
+    --surface-hover:rgba(68,56,48,.92);
+    --surface-active:rgba(80,65,55,.96);
+
+    --border:rgba(200,155,115,.12);
+    --border-strong:rgba(200,155,115,.22);
+
+    --modal-bg:rgba(38,30,25,.95);
+    --input-bg:#332922;
+
+    --danger:#B84B3D;
+    --danger-hover:#D05C4D;
+    --danger-dark:#7A342C;
+    --danger-dark-border:#A34739;
+
+    --bg-grad-1:rgba(90,60,40,.28);
+    --bg-grad-2:rgba(55,35,20,.24);
+    --bg-grad-3:#221B17;
+    --bg-grad-4:#15110F;
+
+    --ambient-1:rgba(200,155,115,.08);
+    --ambient-2:rgba(120,85,60,.08);
+
+    /* Accent Effects */
+    --accent-soft:rgba(200,155,115,.18);
+    --accent-border:rgba(200,155,115,.35);
+    --accent-hover-border:rgba(200,155,115,.32);
+    --accent-glow:rgba(200,155,115,.28);
+
+    --accent-gradient:
+        linear-gradient(135deg,var(--primary),var(--secondary));
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+
+    transition:
+        background .35s ease,
+        color .25s ease;
+
+    background-color:var(--bg);
+
+    background:
+        radial-gradient(circle at top left,
+            var(--bg-grad-1) 0%,
+            transparent 45%),
+
+        radial-gradient(circle at bottom right,
+            var(--bg-grad-2) 0%,
+            transparent 50%),
+
+        radial-gradient(circle at center,
+            var(--bg-grad-3) 0%,
+            var(--bg-grad-4) 100%);
+
+    color:var(--text);
+}
+/* AMBIENT GLOW LAYER */
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at 30% 20%, var(--ambient-1), transparent 40%),
+        radial-gradient(circle at 80% 80%, var(--ambient-2), transparent 45%);
+    pointer-events:none;
+    z-index:0;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:25%;
+    min-width:260px;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.logo{
+    font-size:48px;
+    font-weight:800;
+}
+
+.sidebar-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:stretch;
+
+    align-items:center;
+
+    margin-bottom:8px;
+
+}
+
+.sidebar-toggle{
+
+    background:none;
+
+    border:none;
+
+    font-size:28px;
+
+    cursor:pointer;
+
+    color:var(--text);
+
+    transition:.2s;
+
+}
+
+.sidebar-toggle:hover{
+
+    transform:scale(1.15);
+
+}
+
+.logo span{color:var(--primary);}
+
+.sublogo{
+    font-size:14px;
+    color:var(--muted);
+    margin-bottom:25px;
+}
+
+.filter{
+    padding:12px;
+    border-radius:12px;
+    background:var(--surface-hover);
+    border:1px solid var(--border);
+
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.filter:hover{
+
+    background:var(--surface-active);
+
+    transform:translateX(4px);
+
+}
+
+.active-filter{
+
+    background:var(--accent-soft);
+
+    border-color:var(--accent-border);
+
+}
+
+/* SIDEBAR COLLAPSED */
+
+.sidebar{
+
+    transition:
+        width .3s ease,
+        padding .3s ease;
+
+    overflow:hidden;
+
+}
+
+.sidebar.collapsed{
+
+    width:70px;
+
+    min-width:70px;
+
+}
+
+.sidebar.collapsed .logo,
+
+.sidebar.collapsed .sublogo,
+
+.sidebar.collapsed #sidebarFilters,
+
+.sidebar.collapsed .bottom-buttons{
+
+    display:none;
+
+}
+
+.sidebar.collapsed .sidebar-header{
+
+    justify-content:center;
+
+}
+
+/* SAVE/LOAD */
+.bottom-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.btn{
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:var(--surface-hover);
+    border:1px solid var(--border-strong);
+    color:var(--text);
+    cursor:pointer;
+    font-weight:700;
+    transition:.2s;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+}
+
+.btn:hover{
+    background:var(--surface-active);
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    padding:25px;
+    overflow:auto;
+}
+
+.main-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:flex-start;
+
+    margin-bottom:20px;
+
+}
+
+.theme-btn{
+
+    width:46px;
+
+    height:46px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:var(--surface-hover);
+
+    border:1px solid var(--border);
+
+    color:var(--text);
+
+    font-size:22px;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+.theme-btn:hover{
+
+    transform:translateY(-2px) scale(1.08);
+
+    background:var(--surface-active);
+
+    box-shadow:0 0 18px var(--accent-glow);
+
+}
+
+.main-title{
+    font-size:32px;
+    font-weight:700;
+}
+
+.main-subtitle{
+    color:var(--muted);
+    margin-bottom:20px;
+}
+
+/* CARDS */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(440px,1fr));
+    gap:15px;
+}
+
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:30px;
+    min-height:170px;
+
+    transition:
+        transform .25s ease,
+        background .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+.card:hover{
+
+    transform:translateY(-6px);
+
+    background:var(--surface-hover);
+
+    border-color:var(--accent-hover-border);
+
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+
+}
+
+.card h3{
+    margin-bottom:8px;
+    font-size:28px;
+    font-weight:700;
+}
+
+.meta{
+    font-size:16px;
+    color:var(--muted);
+    margin-bottom:12px;
+}
+
+.open-btn{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:var(--accent-gradient);
+    color:white;
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.open-btn:hover{
+
+    transform:translateY(-2px);
+
+    filter:brightness(1.1);
+
+}
+
+.delete-btn{
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:var(--danger);
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+
+    transition:.2s;
+}
+
+.delete-btn:hover{
+
+    background:var(--danger-hover);
+
+    transform:translateY(-2px);
+
+}
+
+/* FLOAT BUTTON */
+.add{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    border:none;
+    font-size:30px;
+    background:var(--accent-gradient);
+    color:white;
+
+    cursor:pointer;
+
+    transition:.25s;
+}
+
+.add:hover{
+
+    transform:scale(1.08);
+
+    box-shadow:0 0 28px var(--accent-glow);
+
+}
+
+/* MODAL */
+.modal{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+
+    background:var(--modal-bg);
+    color:var(--text);
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+
+    border:1px solid var(--border);
+
+    padding:28px;
+    border-radius:20px;
+
+    width:500px;
+
+    display:none;
+}
+
+input,select{
+    width:100%;
+    padding:14px;
+    margin:8px 0 10px;
+    border-radius:10px;
+    border:none;
+    background:var(--input-bg);
+    color:var(--text);
+}
+
+input::placeholder{
+    color:var(--muted);
+}
+
+select{
+    color:var(--text);
+}
+
+/* REUSABLE LAYOUT CLASSES */
+.modal-title{
+    font-size:42px;
+    margin-bottom:18px;
+}
+
+.modal-row{
+    display:flex;
+    gap:8px;
+}
+
+.modal-actions{
+    display:flex;
+    gap:12px;
+    margin-top:18px;
+}
+
+.card-actions{
+    margin-top:auto;
+    display:flex;
+    gap:8px;
+}
+
+.flex-1{
+    flex:1;
+}
+
+.flex-3{
+    flex:3;
+}
+
+/* REUSABLE BUTTONS */
+.modal-btn{
+    flex:1;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:var(--accent-gradient);
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.modal-btn:hover{
+
+    transform:translateY(-2px);
+
+    filter:brightness(1.1);
+
+}
+
+.category-add-btn{
+    width:50px;
+    border:none;
+    border-radius:10px;
+    background:var(--accent-gradient);
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.category-add-btn:hover{
+
+    transform:translateY(-2px);
+
+    filter:brightness(1.1);
+
+}
+
+.reset-btn{
+    background:var(--danger-dark);
+    border-color:var(--danger-dark-border);
+    color:white;
+}
+
+</style>
+</head>
+
+<body onclick="closeModal()">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <div class="sidebar-content">
+
+        <div class="sidebar-header">
+
+            <div class="logo">
+                Horizon<span>.</span>
+            </div>
+
+            <button
+                class="sidebar-toggle"
+                onclick="toggleSidebar()">
+                📋
+            </button>
+
+        </div>
+
+        <div class="sublogo">
+            by Harris Ali
+        </div>
+
+        <div id="sidebarFilters"></div>
+
+    </div>
+
+    <div class="bottom-buttons">
+
+        <button class="btn" onclick="save()">💾 Save</button>
+
+        <button class="btn" onclick="load()">📂 Load</button>
+
+        <button
+            class="btn reset-btn"
+            onclick="resetAll()">
+            ⚠️ Reset
+        </button>
+
+    </div>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="main-header">
+
+        <div>
+
+            <div class="main-title">Main Hub</div>
+            <div class="main-subtitle">Launch your files and links from here</div>
+
+        </div>
+
+        <button
+            id="themeBtn"
+            class="theme-btn"
+            onclick="toggleTheme()">
+            🌙
+        </button>
+
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+</div>
+
+<!-- ADD BUTTON -->
+<button
+class="add"
+onclick="event.stopPropagation(); openModal();">
++
+</button>
+
+<!-- MODAL -->
+
+<div class="modal" id="modal" onclick="event.stopPropagation()">
+
+<h3 class="modal-title">Add App</h3>
+
+<input id="title" placeholder="Title">
+
+<select id="type">
+    <option value="file">File</option>
+    <option value="url">URL</option>
+</select>
+
+<input id="target" placeholder="file link OR url">
+
+<!-- CATEGORY SECTION -->
+<div style="margin-top:12px; font-weight:700;">
+    Categories
+</div>
+
+<div id="categoryContainer" style="margin-top:8px;">
+    <select id="category"></select>
+</div>
+
+<!-- ADD NEW CATEGORY BUTTON -->
+<button
+type="button"
+class="modal-btn"
+style="margin-top:10px; font-size:14px;"
+onclick="handleAddNewCategory()">
++ Add New Category
+</button>
+
+<!-- CATEGORY ACTION ROW -->
+<div class="modal-actions" style="margin-top:14px;">
+
+    <button
+    class="modal-btn"
+    style="background:var(--danger-dark);"
+    onclick="removeCategoryField()">
+        Remove Extra Category
+    </button>
+
+    <button
+    class="modal-btn"
+    onclick="addCategoryField()">
+        Add Another Category
+    </button>
+
+</div>
+
+<!-- MAIN ACTIONS -->
+<div class="modal-actions">
+
+    <button class="modal-btn" onclick="closeModal()">
+        Cancel
+    </button>
+
+    <button class="modal-btn" onclick="addApp()">
+        Save
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+let apps = JSON.parse(localStorage.getItem("apps") || "[]");
+
+apps.forEach(app=>{
+
+    if(!app.categories){
+
+        app.categories = [app.category];
+
+        delete app.category;
+
+    }
+
+});
+
+let categories =
+    JSON.parse(localStorage.getItem("categories") || '["General"]');
+
+if(!categories.includes("General")){
+    categories.unshift("General");
+}
+
+let activeCategory =
+    localStorage.getItem("activeCategory") || "All";
+let sidebarCollapsed = true;
+let darkMode =
+    JSON.parse(localStorage.getItem("darkMode") || "false");
+function persist(){
+
+    localStorage.setItem(
+        "apps",
+        JSON.stringify(apps)
+    );
+
+    localStorage.setItem(
+        "categories",
+        JSON.stringify(categories)
+    );
+
+    localStorage.setItem(
+        "activeCategory",
+        activeCategory
+    );
+
+    localStorage.setItem(
+        "darkMode",
+        JSON.stringify(darkMode)
+    );
+
+}
+
+function toggleSidebar(){
+
+    sidebarCollapsed = !sidebarCollapsed;
+
+    document
+        .querySelector(".sidebar")
+        .classList.toggle(
+            "collapsed",
+            sidebarCollapsed
+        );
+
+    persist();
+
+}
+
+function handleAddNewCategory(){
+
+    let name = prompt("New category name:");
+
+    if(!name) return;
+
+    name = name.trim();
+
+    if(!name) return;
+
+    if(name === "General"){
+        alert("You can't name a category 'General'");
+        return;
+    }
+
+    if(categories.includes(name)){
+        alert("Category already exists");
+        return;
+    }
+
+    categories.push(name);
+    persist();
+
+    // refresh dropdowns everywhere
+    render();
+
+    // auto-select the new category in ALL dropdowns
+    document.querySelectorAll("#categoryContainer select").forEach(sel=>{
+        sel.value = name;
+    });
+}
+
+function toggleTheme(){
+
+    darkMode = !darkMode;
+
+    document.body.classList.toggle(
+        "dark",
+        darkMode
+    );
+
+    document.getElementById("themeBtn").textContent =
+        darkMode ? "☀️" : "🌙";
+
+    persist();
+
+}
+
+/* OPEN */
+function openApp(app){
+    if(app.type === "file"){
+        window.open(app.target);
+    } else {
+        window.open(app.target, "_blank");
+    }
+}
+
+/* RENDER */
+function render(){
+
+    renderSidebar();
+    renderCategoryDropdown();
+
+    let grid = document.getElementById("grid");
+    grid.innerHTML = "";
+
+    apps
+
+.filter(app =>
+    activeCategory === "All" ||
+    app.categories.includes(activeCategory)
+)
+    .forEach((app)=>{
+
+let card = document.createElement("div");
+
+card.style.opacity = 0;
+card.style.transform = "translateY(12px)";
+
+card.className = "card";
+
+        card.innerHTML = `
+    <h3>${app.title}</h3>
+
+    <div class="meta">
+        ${app.type} • ${app.categories.join(", ")}
+    </div>
+
+<div class="card-actions">
+    <button
+        class="open-btn flex-3"
+    >
+        Open
+    </button>
+
+    <button
+        class="delete-btn flex-1"
+        onclick="deleteApp(${app.id})"
+    >
+        Delete
+    </button>
+</div>
+`;
+
+        card.querySelector(".open-btn").onclick =
+            ()=>openApp(app);
+
+grid.appendChild(card);
+
+requestAnimationFrame(()=>{
+
+    card.style.transition=".25s";
+
+    card.style.opacity=1;
+
+    card.style.transform="translateY(0)";
+
+});
+
+});
+}
+
+/* ADD */
+function openModal(){
+    document.getElementById("modal").style.display="block";
+}
+
+function closeModal(){
+
+    document.getElementById("modal").style.display = "none";
+
+    document.getElementById("title").value = "";
+
+    document.getElementById("target").value = "";
+
+    document.getElementById("type").value = "file";
+
+    document.getElementById("category").selectedIndex = 0;
+}
+
+function addApp(){
+
+let title =
+    document.getElementById("title").value.trim();
+
+let target =
+    document.getElementById("target").value.trim();
+
+let categorySelects =
+    document.querySelectorAll("#categoryContainer select");
+
+let selectedCategories = [];
+
+categorySelects.forEach(select=>{
+
+    if(
+        select.value &&
+        !selectedCategories.includes(select.value)
+    ){
+        selectedCategories.push(select.value);
+    }
+
+});
+
+let type =
+    document.getElementById("type").value;
+
+if(
+    !title ||
+    !target ||
+    selectedCategories.length === 0
+){
+
+    alert("Please fill all fields.");
+
+    return;
+}
+
+if(type === "url"){
+
+    if(
+        !target.startsWith("http://") &&
+        !target.startsWith("https://")
+    ){
+        target = "https://" + target;
+    }
+
+    try{
+        new URL(target);
+    }
+    catch{
+
+        alert("Invalid URL.");
+
+        return;
+    }
+}
+
+apps.push({
+
+    id: Date.now(),
+
+    title:title,
+
+    type:type,
+
+    target:target,
+
+    categories:selectedCategories
+});
+
+    persist();
+
+    document.getElementById("title").value = "";
+document.getElementById("target").value = "";
+
+closeModal();
+
+    render();
+}
+
+function deleteApp(id){
+
+    if(
+        !confirm(
+            "This action cannot be undone.\n\nDelete this app?"
+        )
+    ){
+        return;
+    }
+
+    apps =
+        apps.filter(
+            app => app.id !== id
+        );
+
+    persist();
+
+    render();
+}
+
+function resetAll(){
+
+    let answer =
+        prompt("Type 'reset' to confirm.");
+
+    if(answer !== "reset")
+        return;
+
+apps = [];
+
+categories = ["General"];
+
+activeCategory = "All";
+
+persist();
+
+render();
+}
+
+function renderSidebar(){
+
+    let container =
+        document.getElementById("sidebarFilters");
+
+    container.innerHTML = "";
+
+    let all = document.createElement("div");
+
+    all.className =
+        "filter" +
+        (
+            activeCategory === "All"
+            ? " active-filter"
+            : ""
+        );
+    all.innerText = "All";
+
+all.onclick = ()=>{
+    activeCategory = "All";
+    persist();
+    render();
+};
+
+    container.appendChild(all);
+
+    categories.forEach(category=>{
+
+        let div = document.createElement("div");
+
+div.className =
+    "filter" +
+    (
+        activeCategory === category
+        ? " active-filter"
+        : ""
+    );
+        div.style.marginTop = "8px";
+
+div.style.display = "flex";
+div.style.justifyContent = "space-between";
+div.style.alignItems = "center";
+
+let label = document.createElement("span");
+label.textContent = category;
+
+div.appendChild(label);
+
+if(category !== "General"){
+
+    let del = document.createElement("button");
+
+    del.textContent = "✕";
+
+    del.style.border = "none";
+    del.style.background = "var(--danger)";
+    del.style.color = "var(--text)";
+    del.style.borderRadius = "6px";
+    del.style.cursor = "pointer";
+    del.style.padding = "2px 8px";
+
+    del.onclick = (e)=>{
+        e.stopPropagation();
+        deleteCategory(category);
+    };
+
+    div.appendChild(del);
+}
+
+        div.onclick = ()=>{
+    activeCategory = category;
+    persist();
+    render();
+};
+
+        container.appendChild(div);
+    });
+}
+
+function renderCategoryDropdown(){
+
+    let dropdown =
+        document.getElementById("category");
+
+    dropdown.innerHTML = "";
+
+    categories.forEach(category=>{
+
+        let option =
+            document.createElement("option");
+
+        option.value = category;
+        option.textContent = category;
+
+        dropdown.appendChild(option);
+
+    });
+}
+
+function removeCategoryField(){
+
+    let container =
+        document.getElementById("categoryContainer");
+
+    let selects =
+        container.querySelectorAll("select");
+
+    if(selects.length <= 1){
+
+        alert("You must keep at least one category.");
+
+        return;
+
+    }
+
+    container.removeChild(
+        selects[selects.length - 1]
+    );
+
+}
+
+function addCategoryField(){
+
+    let container =
+        document.getElementById("categoryContainer");
+
+    let selects =
+        container.querySelectorAll("select");
+
+    if(selects.length >= 5){
+        return;
+    }
+
+    let dropdown =
+        document.createElement("select");
+
+    categories.forEach(category=>{
+
+        let option =
+            document.createElement("option");
+
+        option.value = category;
+
+        option.textContent = category;
+
+        dropdown.appendChild(option);
+
+    });
+
+    container.appendChild(dropdown);
+
+}
+
+function addCategory(){
+
+    let name =
+        prompt("New category name:");
+
+    if(!name) return;
+
+    if(categories.includes(name)) return;
+
+if(name === "General")
+    return;
+
+categories.push(name);
+
+    persist();
+    render();
+}
+
+function deleteCategory(category){
+
+    if(category === "General")
+        return;
+
+    if(
+        !confirm(
+            "Deleting this category will permanently delete ALL apps inside it.\n\nThis action cannot be undone.\n\nPress OK to continue."
+        )
+    ){
+        return;
+    }
+
+    categories =
+        categories.filter(
+            c => c !== category
+        );
+
+    apps =
+        apps.filter(
+            app => !app.categories.includes(category)
+        );
+
+    activeCategory = "All";
+
+    persist();
+
+    render();
+}
+
+/* SAVE */
+function save(){
+
+    let data = JSON.stringify({
+
+        apps,
+        categories,
+        activeCategory
+
+    });
+
+    let blob =
+        new Blob(
+            [data],
+            {type:"application/json"}
+        );
+
+    let a =
+        document.createElement("a");
+
+    a.href =
+        URL.createObjectURL(blob);
+
+    a.download =
+        "horizon.json";
+
+    a.click();
+}
+
+/* LOAD */
+function load(){
+    let input = document.createElement("input");
+    input.type="file";
+
+    input.onchange=e=>{
+        let file = e.target.files[0];
+        let reader = new FileReader();
+
+reader.onload = ()=>{
+
+    let data =
+        JSON.parse(reader.result);
+
+    apps =
+        data.apps || [];
+
+    categories =
+        data.categories || ["General"];
+
+    activeCategory =
+        data.activeCategory || "All";
+
+    if(!categories.includes("General")){
+        categories.unshift("General");
+    }
+
+    persist();
+
+    render();
+};
+
+        reader.readAsText(file);
+    };
+
+    input.click();
+}
+
+if(darkMode){
+
+    document.body.classList.add("dark");
+
+    document.getElementById("themeBtn").textContent = "☀️";
+
+}
+
+document
+    .querySelector(".sidebar")
+    .classList.add("collapsed");
+
+
+render();
+
+</script>
+
+</body> 
+</html>
